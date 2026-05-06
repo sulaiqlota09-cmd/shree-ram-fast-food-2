@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shree Ram Fast Food</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#f8f8f8; }
+
+header {
+  background:#ff4d4d;
+  color:white;
+  text-align:center;
+  padding:15px;
+  font-size:22px;
+}
+
+.container { padding:15px; }
+
+.item {
+  display:flex;
+  justify-content:space-between;
+  background:white;
+  margin:10px 0;
+  padding:10px;
+  border-radius:8px;
+}
+
+button {
+  background:#ff4d4d;
+  color:white;
+  border:none;
+  padding:5px 10px;
+}
+
+.admin {
+  background:#fff;
+  padding:10px;
+  margin-top:20px;
+  border-radius:8px;
+}
+
+input {
+  width:100%;
+  padding:8px;
+  margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>Shree Ram Fast Food</header>
+
+<div class="container">
+
+<h2>Menu</h2>
+<div id="menu"></div>
+
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone">
+
+<button onclick="order()">Order Now</button>
+
+<hr>
+
+<button onclick="showAdmin()">🔐 Open Admin Panel</button>
+
+<div id="adminPanel" class="admin" style="display:none;">
+  <h3>Admin Panel</h3>
+
+  <input id="itemName" placeholder="Item Name">
+  <input id="itemPrice" placeholder="Price">
+
+  <button onclick="addMenu()">Add Item</button>
+</div>
+
+</div>
+
+<script>
+let cart = [];
+let total = 0;
+
+let menu = JSON.parse(localStorage.getItem("menu")) || [
+  {name:"Burger",price:50},
+  {name:"Pizza",price:120}
+];
+
+function loadMenu(){
+  let div = document.getElementById("menu");
+  div.innerHTML="";
+
+  menu.forEach((m,i)=>{
+    let d = document.createElement("div");
+    d.className="item";
+    d.innerHTML = `
+      ${m.name} - ₹${m.price}
+      <button onclick="add(${i})">Add</button>
+    `;
+    div.appendChild(d);
+  });
+}
+
+function add(i){
+  cart.push(menu[i].name);
+  total += menu[i].price;
+  document.getElementById("total").innerText=total;
+}
+
+function order(){
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+
+  let msg = "Order:%0AName:"+name+"%0APhone:"+phone+"%0AItems:"+cart.join(",")+"%0ATotal:"+total;
+
+  window.open("https://wa.me/918780343199?text="+msg);
+}
+
+function showAdmin(){
+  let pass = prompt("Enter Password:");
+  if(pass==="1234"){
+    document.getElementById("adminPanel").style.display="block";
+  }
+}
+
+function addMenu(){
+  let name = document.getElementById("itemName").value;
+  let price = document.getElementById("itemPrice").value;
+
+  menu.push({name,price});
+  localStorage.setItem("menu",JSON.stringify(menu));
+
+  loadMenu();
+}
+
+loadMenu();
+</script>
+
+</body>
+</html>
